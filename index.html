@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Notes App</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #0f172a;
+            color: #e5e7eb;
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .note-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            border: none;
+            resize: none;
+            outline: none;
+            font-size: 15px;
+        }
+
+        button {
+            background: #22c55e;
+            border: none;
+            padding: 0 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            color: #022c22;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #16a34a;
+        }
+
+        .notes {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .note {
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 10px;
+            position: relative;
+            min-height: 120px;
+            cursor: pointer;
+        }
+
+        .note p {
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .delete {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ef4444;
+            border: none;
+            color: white;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+        }
+
+        .delete:hover {
+            background: #dc2626;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app">
+    <h1>📝 Notes App</h1>
+
+    <div class="note-input">
+        <textarea id="noteText" rows="3" placeholder="Write a note..."></textarea>
+        <button onclick="addNote()">Add</button>
+    </div>
+
+    <div class="notes" id="notesContainer"></div>
+</div>
+
+<script>
+    let notes = JSON.parse(localStorage.getItem("notes")) || [];
+    let editingIndex = null;
+
+    function saveNotes() {
+        localStorage.setItem("notes", JSON.stringify(notes));
+    }
+
+    function renderNotes() {
+        const container = document.getElementById("notesContainer");
+        container.innerHTML = "";
+
+        notes.forEach((note, index) => {
+            const noteDiv = document.createElement("div");
+            noteDiv.className = "note";
+            noteDiv.onclick = () => editNote(index);
+
+            const p = document.createElement("p");
+            p.textContent = note;
+
+            const del = document.createElement("button");
+            del.className = "delete";
+            del.textContent = "×";
+            del.onclick = (e) => {
+                e.stopPropagation();
+                deleteNote(index);
+            };
+
+            noteDiv.appendChild(del);
+            noteDiv.appendChild(p);
+            container.appendChild(noteDiv);
+        });
+    }
+
+    function addNote() {
+        const text = document.getElementById("noteText");
+
+        if (text.value.trim() === "") return;
+
+        if (editingIndex !== null) {
+            notes[editingIndex] = text.value;
+            editingIndex = null;
+        } else {
+            notes.push(text.value);
+        }
+
+        text.value = "";
+        saveNotes();
+        renderNotes();
+    }
+
+    function editNote(index) {
+        document.getElementById("noteText").value = notes[index];
+        editingIndex = index;
+    }
+
+    function deleteNote(index) {
+        notes.splice(index, 1);
+        saveNotes();
+        renderNotes();
+    }
+
+    renderNotes();
+</script>
+
+</body>
+</html>
